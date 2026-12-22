@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#f3f6f5">
+<link rel="icon" href="data:,">
+<title>到手佣金计算器</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#172e2a;background:#f3f6f5;font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--green:#006c59;--muted:#526760;--line:#e1e9e6}
+body,h1,h2,dl,dd,p{margin:0}
+main{width:min(100% - 32px,620px);margin:clamp(22px,6vh,64px) auto 28px}
+header,.heading,.row,footer,.brand,button,label,.entry{display:flex;align-items:center}
+header,.heading,.row{justify-content:space-between;gap:8px}
+header{margin-bottom:20px}
+.brand{gap:10px}
+.logo{width:38px;height:38px;background:#d3f0e5;color:var(--green);border-radius:12px;padding:7px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:clamp(19px,5.3vw,24px);letter-spacing:-.03em}
+h2{font-size:17px}
+button{border:0;border-radius:8px;background:transparent;color:var(--green);gap:5px;padding:10px 6px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}
+button:hover{background:#e1efea}
+button:focus-visible{outline:2px solid var(--green)}
+.card{background:white;border-radius:22px;box-shadow:0 10px 36px #1f453a0b,0 1px 4px #1744340c;overflow:hidden}
+.hero{position:relative;isolation:isolate;background:linear-gradient(112deg,#084d44,#007361);color:white;padding:24px 28px;overflow:hidden}
+.art{position:absolute;z-index:-1;width:175px;right:-10px;top:50%;transform:translateY(-50%);color:#9cf3c9;opacity:.38}
+.hero h2{font-size:15px;font-weight:500;color:#d9f9ed}
+output{display:block;font-size:clamp(36px,9vw,52px);line-height:1.25;font-weight:700;letter-spacing:-.04em;margin:5px 0 8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+output.long{font-size:clamp(23px,5.5vw,34px)}
+.hero:has(.long) .art{opacity:.1}
+#formula{color:#e1fff3;font-size:14px;overflow-wrap:anywhere}
+section{padding:22px 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:16px}
+.field{min-width:0}
+label{font-size:14px;gap:6px;margin-bottom:6px}
+small{color:var(--muted);font-size:12px}
+.entry{border:1px solid #cddbd6;border-radius:10px;padding:0 12px;color:var(--muted);gap:6px;font-size:13px}
+.entry:focus-within{border-color:#008067;box-shadow:0 0 0 3px #00a67d1c}
+input{color:#152e29;background:none;font:600 18px/1.4 system-ui;width:100%;min-width:0;outline:none;border:0;padding:10px 0}
+.entry:has([aria-invalid=true]){border-color:#c03822}
+.error{font-size:13px;color:#aa361f;margin-top:5px}
+.error:empty{display:none}
+.details{border-top:1px solid var(--line);margin:0 28px;padding:18px 0 22px}
+dl{margin-top:12px}
+.row{font-size:14px;color:var(--muted);padding:5px 0}
+dd{font-weight:550;color:#243d36;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+dt{flex:none}
+.total{margin-top:10px;border-top:1px dashed #cddbd6;padding:14px 0 0;font-weight:650;font-size:16px;color:#172e2a}
+.total dd{color:var(--green);font-size:19px;font-weight:700}
+.total dd.loss{color:#a4351d}
+footer{justify-content:center;gap:5px;margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:500px){
+main{width:calc(100% - 24px);margin-top:16px}
+header{margin-bottom:13px}
+.logo{width:32px;height:32px;padding:6px}
+.brand{gap:7px}
+.hero,section{padding:18px}
+.details{margin:0 18px}
+.grid{gap:14px 12px}
+.entry{padding:0 9px;gap:3px}
+.art{width:124px;right:-18px;opacity:.24}
+}
+@media(max-width:350px){.grid{grid-template-columns:1fr}.logo{display:none}footer{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16.5h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.2"/></svg>
+      <h1>到手佣金计算器</h1>
+    </div>
+    <button id="reset" type="button"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重置</button>
+  </header>
+  <div class="card">
+    <section class="hero">
+      <svg class="art" viewBox="0 0 180 170" aria-hidden="true">
+        <g transform="rotate(14 100 85)">
+          <path d="M54 125V31h79v94l-10-7-10 7-10-7-10 7-10-7-10 7-10-7z" fill="#ffffff" fill-opacity=".11"/>
+          <path d="M69 50h46M69 64h31M69 78h18"/>
+          <circle cx="125" cy="108" r="32" fill="#08755e"/><circle cx="125" cy="108" r="26"/>
+          <path d="M114 95l11 13 11-13m-11 13v14m-10-14h20m-20 7h20" stroke-width="3"/>
+        </g>
+        <path d="M25 56h10m-5-5v10m121-38h12m-6-6v12M16 116h12m-6-6v12"/>
+      </svg>
+      <h2 id="result-label">每单实际到手（元）</h2>
+      <output id="net" aria-labelledby="result-label" for="price rate fee cost">—</output>
+      <p id="formula"></p>
+    </section>
+    <section>
+      <h2>订单信息</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="price">商品售价</label>
+          <div class="entry"><input id="price" value="100" inputmode="decimal" autocomplete="off" aria-label="商品售价（元）" aria-describedby="price-error" required>元</div>
+          <p class="error" id="price-error"></p>
+        </div>
+        <div class="field">
+          <label for="rate">佣金率</label>
+          <div class="entry"><input id="rate" value="20" inputmode="decimal" autocomplete="off" aria-label="佣金率（%）" aria-describedby="rate-error" required>%</div>
+          <p class="error" id="rate-error"></p>
+        </div>
+        <div class="field">
+          <label for="fee">平台费用</label>
+          <div class="entry"><input id="fee" value="2" inputmode="decimal" autocomplete="off" aria-label="平台费用（元/单）" aria-describedby="fee-error" required>元/单</div>
+          <p class="error" id="fee-error"></p>
+        </div>
+        <div class="field">
+          <label for="cost">其他成本 <small>可选</small></label>
+          <div class="entry"><input id="cost" value="0" placeholder="0" inputmode="decimal" autocomplete="off" aria-label="其他成本（元/单，可选）" aria-describedby="cost-error">元/单</div>
+          <p class="error" id="cost-error"></p>
+        </div>
+      </div>
+    </section>
+    <section class="details">
+      <h2>计算明细</h2>
+      <dl>
+        <div class="row"><dt>扣费前佣金</dt><dd id="gross">—</dd></div>
+        <div class="row"><dt>平台费用</dt><dd id="platform">—</dd></div>
+        <div class="row"><dt>其他成本</dt><dd id="other">—</dd></div>
+        <div class="row total"><dt>每单到手</dt><dd id="total">—</dd></div>
+      </dl>
+    </section>
+  </div>
+  <footer><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg>仅在本机计算，不上传输入内容 · 结果仅供估算</footer>
+  <noscript>请开启浏览器的 JavaScript 功能进行计算。</noscript>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const fields = ['price','rate','fee','cost'].map(el);
+const net = el('net');
+const total = el('total');
+
+// 金额按分、佣金率按万分之一存储，最后统一四舍五入。
+function read(field) {
+  let raw = field.value.normalize('NFKC').trim();
+  if (!raw && !field.required) raw = '0';
+  let error = '';
+  if (!raw) error = '请填写此项';
+  else if (!/^(?:[0-9]+(?:\.[0-9]{0,2})?|\.[0-9]{1,2})$/.test(raw))
+    error = '请输入非负数，最多两位小数';
+  else if (raw.length > 18) error = '输入过长';
+  let value = null;
+  if (!error) {
+    const [whole, fraction = ''] = raw.split('.');
+    value = BigInt((whole || '0') + fraction.padEnd(2, '0'));
+    if (field.id === 'rate' && value > 10000n) error = '佣金率不能超过 100%';
+  }
+  field.setAttribute('aria-invalid', String(!!error));
+  el(field.id + '-error').textContent = error;
+  return error ? null : value;
+}
+function roundCents(value) {
+  return value < 0n ? -roundCents(-value) : (value + 5000n) / 10000n;
+}
+function money(cents) {
+  const abs = cents < 0n ? -cents : cents;
+  return (cents < 0n ? '−' : '') + (abs / 100n) + '.' + String(abs % 100n).padStart(2,'0');
+}
+function render() {
+  const values = fields.map(read);
+  if (values.includes(null)) {
+    for (const id of ['net','gross','platform','other','total']) el(id).textContent = '—';
+    el('formula').textContent = '请检查下方标出的输入项';
+    total.classList.remove('loss');
+    net.classList.remove('long');
+    return;
+  }
+  const [price,rate,fee,cost] = values;
+  const gross = price * rate;
+  const result = roundCents(gross - (fee + cost) * 10000n);
+  net.textContent = money(result);
+  net.classList.toggle('long', net.textContent.length > 8);
+  el('formula').textContent = money(price) + ' × ' + Number(rate)/100 + '% − ' + money(fee) + ' − ' + money(cost);
+  el('gross').textContent = money(roundCents(gross)) + ' 元';
+  el('platform').textContent = '− ' + money(fee) + ' 元';
+  el('other').textContent = '− ' + money(cost) + ' 元';
+  total.textContent = money(result) + ' 元';
+  total.classList.toggle('loss', result < 0n);
+}
+fields.forEach(field => field.addEventListener('input', render));
+el('reset').addEventListener('click', () => {
+  fields.forEach(field => field.value = field.defaultValue);
+  render();
+});
+render();
+</script>
+</body>
+</html>
